@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Default design tokens (the Ember / orange-on-charcoal theme). The active
+   theme from the admin "Theme" page overrides these on :root at runtime. */
+:root {
+    --ink: 5 5 5;
+    --ink-soft: 17 17 17;
+    --ink-card: 23 23 23;
+    --ink-border: 38 38 38;
+    --accent-300: 253 186 116;
+    --accent-400: 251 146 60;
+    --accent-500: 249 115 22;
+    --accent-600: 234 88 12;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        @apply bg-ink text-white;
+    }
+
+    ::selection {
+        @apply bg-accent-500 text-black;
+    }
+
+    /* Consistent, visible keyboard focus */
+    :focus-visible {
+        @apply outline-none ring-2 ring-accent-500 ring-offset-2 ring-offset-ink;
+    }
+
+    /* Thin, on-theme scrollbar */
+    /* Hide the scrollbar but keep scrolling */
+    ::-webkit-scrollbar {
+        display: none;
+    }
+
+    html {
+        scrollbar-width: none;   /* Firefox */
+        -ms-overflow-style: none; /* old Edge */
+    }
+    ::-webkit-scrollbar-track {
+        background: rgb(var(--ink));
+    }
+    ::-webkit-scrollbar-thumb {
+        background: rgb(var(--ink-border));
+        border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        background: rgb(var(--accent-500));
+    }
+}
+
+@layer utilities {
+    /* Scroll reveal: replays every time an element re-enters the viewport.
+       Toggled by the useScrollReveal composable. */
+    .reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition: opacity 0.7s ease, transform 0.7s ease;
+        will-change: opacity, transform;
+    }
+
+    .reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    /* Subtle dot-grid backdrop used behind the hero */
+    .bg-grid {
+        background-image: radial-gradient(circle, rgb(var(--accent-500) / 0.12) 1px, transparent 1px);
+        background-size: 28px 28px;
+    }
+}
+
+/* Respect users who prefer reduced motion: kill animations and reveals. */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
