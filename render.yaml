@@ -3,8 +3,8 @@
 #
 # Values marked `sync: false` are secrets/prompts: Render asks for them the
 # first time you create the Blueprint and never stores them in git.
-# Database defaults below target TiDB Cloud (MySQL-compatible, free tier),
-# which is why docker/tidb-ca.pem is baked into the image.
+# Database defaults below target TiDB Cloud Starter (formerly Serverless,
+# MySQL-compatible, free tier), which is why docker/tidb-ca.pem is in the image.
 
 services:
   - type: web

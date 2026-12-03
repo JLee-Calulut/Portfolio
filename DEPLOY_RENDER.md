@@ -23,13 +23,13 @@ GitHub repo ──► Render Docker web service (php:8.3-apache, port 10000)
 
 ---
 
-## 1. Create the database (TiDB Cloud Serverless)
+## 1. Create the database (TiDB Cloud Starter)
 
-1. Sign in at <https://tidbcloud.com> → **Create Cluster** → **Serverless** → free
-   tier, region **Singapore** (or closest).
+1. Sign in at <https://tidbcloud.com> → **Create Cluster** / **Create Instance**
+   → **Starter** (formerly Serverless) → region **Singapore** (or closest).
 2. Open **SQL Editor** and run:
    ```sql
-   CREATE DATABASE portfolio;
+   CREATE DATABASE portfolio CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
    ```
 3. Copy the connection details from **Connect**:
    - Host: `gateway01.<region>.prod.aws.tidbcloud.com`
@@ -44,6 +44,12 @@ GitHub repo ──► Render Docker web service (php:8.3-apache, port 10000)
 > to that provider's CA path, or remove the variable if TLS is not required.
 > Using Render Postgres instead? You must add `pdo_pgsql` to the Dockerfile and
 > switch `DB_CONNECTION` — not covered here.
+
+> **Firewall:** a new TiDB Cloud Starter instance ships with
+> `Allow_all_public_connections` enabled, so Render can connect with no extra
+> setup. If you delete that rule, add `0.0.0.0/0` under
+> **Settings → Networking → Authorized Networks**, because Render's outbound
+> IPs are not fixed on the free plan.
 
 ## 2. Generate an APP_KEY
 
