@@ -16,7 +16,7 @@ const photoAvailable = ref(true);
         <div class="bg-grid absolute inset-0 opacity-70" aria-hidden="true" />
         <div class="absolute -top-24 right-1/4 h-80 w-80 rounded-full bg-accent-500/10 blur-3xl" aria-hidden="true" />
 
-        <div class="relative mx-auto grid w-full max-w-6xl gap-14 px-6 py-24 lg:grid-cols-[1.05fr_1fr] lg:items-center">
+        <div class="relative mx-auto grid w-full max-w-6xl gap-14 px-6 py-24 lg:grid-cols-[1.1fr_1fr] lg:items-center">
             <!-- Copy -->
             <div class="reveal">
                 <div class="reveal inline-flex items-center gap-2 rounded-full border border-green-500/30 bg-green-500/10 px-3 py-1.5">

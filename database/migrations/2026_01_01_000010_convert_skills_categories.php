@@ -39,6 +39,12 @@ return new class extends Migration
             DB::table('skills')->where('category', $key)->update(['category_id' => $id]);
         }
 
+        // SQLite refuses to drop a column while an index still references it,
+        // so drop the old composite index first (also keeps MySQL/TiDB happy).
+        Schema::table('skills', function (Blueprint $table) {
+            $table->dropIndex(['category', 'sort_order']);
+        });
+
         Schema::table('skills', function (Blueprint $table) {
             $table->dropColumn('category');
         });
@@ -63,6 +69,10 @@ return new class extends Migration
         Schema::table('skills', function (Blueprint $table) {
             $table->dropForeign(['category_id']);
             $table->dropColumn('category_id');
+        });
+
+        Schema::table('skills', function (Blueprint $table) {
+            $table->index(['category', 'sort_order']);
         });
     }
 };

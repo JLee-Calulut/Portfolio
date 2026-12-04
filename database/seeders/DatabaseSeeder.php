@@ -57,14 +57,14 @@ class DatabaseSeeder extends Seeder
         $skills = [
             // Frontend
             ['name' => 'Vue.js',       'category_id' => $categoryIds['frontend'], 'description' => 'Reactive interfaces with the Composition API.', 'icon' => 'vue',        'proficiency' => 62],
-            ['name' => 'JavaScript',   'category_id' => $categoryIds['frontend'], 'description' => 'Modern ES6+ and browser APIs.',                 'icon' => 'javascript', 'proficiency' => 64],
-            ['name' => 'HTML',         'category_id' => $categoryIds['frontend'], 'description' => 'Semantic, accessible markup.',                  'icon' => 'html',       'proficiency' => 60],
+            ['name' => 'JavaScript',   'category_id' => $categoryIds['frontend'], 'description' => 'Dynamic browser behavior and modern ES6+ features.','icon' => 'javascript', 'proficiency' => 64],
+            ['name' => 'HTML',         'category_id' => $categoryIds['frontend'], 'description' => 'Semantic, accessible structure for the web.',   'icon' => 'html',       'proficiency' => 60],
             ['name' => 'CSS',          'category_id' => $categoryIds['frontend'], 'description' => 'Layouts, animations, responsive design.',       'icon' => 'css',        'proficiency' => 58],
             ['name' => 'Tailwind CSS', 'category_id' => $categoryIds['frontend'], 'description' => 'Utility-first styling and design systems.',     'icon' => 'tailwind',   'proficiency' => 70],
 
             // Backend
             ['name' => 'Laravel',      'category_id' => $categoryIds['backend'],  'description' => 'MVC apps, Eloquent, queues, validation.',       'icon' => 'laravel',    'proficiency' => 63],
-            ['name' => 'PHP',          'category_id' => $categoryIds['backend'],  'description' => 'Modern PHP 8 for web backends.',                'icon' => 'php',        'proficiency' => 57],
+            ['name' => 'PHP',          'category_id' => $categoryIds['backend'],  'description' => 'Server-side logic and modern PHP 8 backends.',  'icon' => 'php',        'proficiency' => 57],
             ['name' => 'REST APIs',    'category_id' => $categoryIds['backend'],  'description' => 'Clean, versioned API design and auth.',         'icon' => 'api',        'proficiency' => 61],
 
             // Database

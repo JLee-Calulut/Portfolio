@@ -34,14 +34,14 @@ class SitemapTest extends TestCase
             ->assertHeader('Content-Type', 'application/xml')
             ->assertSee('/projects/indexed-project', escape: false)
             ->assertDontSee('/projects/draft-project', escape: false)
-            ->assertSee('/calculator', escape: false);
+            ->assertSee(url('/'), escape: false);
     }
 
     public function test_robots_txt_points_at_the_sitemap(): void
     {
         $this->get('/robots.txt')
             ->assertOk()
-            ->assertHeader('Content-Type', 'text/plain')
+            ->assertHeader('Content-Type', 'text/plain; charset=utf-8')
             ->assertSee('User-agent: *', escape: false)
             ->assertSee('Sitemap:', escape: false)
             ->assertSee('sitemap.xml', escape: false);

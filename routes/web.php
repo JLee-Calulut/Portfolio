@@ -1,10 +1,8 @@
 <?php
 
-use App\Http\Controllers\CalculatorController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\SitemapController;
-use App\Http\Controllers\TodoController;
 use App\Http\Controllers\PortfolioController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,12 +23,6 @@ Route::get('/projects/{slug}', [ProjectController::class, 'show'])->name('projec
 // SEO: XML sitemap + robots.txt (both environment-aware).
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
-
-// In-app calculator page (personal project), rendered through the SPA.
-Route::get('/calculator', [CalculatorController::class, 'show'])->name('calculator');
-
-// In-app todo list page (personal project), rendered through the SPA.
-Route::get('/todo', [TodoController::class, 'show'])->name('todo');
 
 Route::post('/contact', [ContactController::class, 'store'])
     ->name('contact.store')
