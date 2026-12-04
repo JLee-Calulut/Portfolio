@@ -37,6 +37,9 @@ class StoreContactMessageRequest extends FormRequest
             return null;
         }
 
+        // Remove script/style blocks entirely, including their contents, then
+        // strip any remaining markup so only plain text is stored.
+        $value = preg_replace('/<(script|style)\b[^>]*>.*?<\/\1>/is', '', $value) ?? $value;
         $value = trim(strip_tags($value));
 
         if (! $keepNewlines) {
@@ -55,7 +58,7 @@ class StoreContactMessageRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'min:2', 'max:100'],
-            'email' => ['required', 'string', 'email:rfc,dns', 'max:255'],
+            'email' => ['required', 'string', 'email:rfc', 'max:255'],
             'subject' => ['required', 'string', 'min:3', 'max:150'],
             'message' => ['required', 'string', 'min:10', 'max:5000'],
         ];

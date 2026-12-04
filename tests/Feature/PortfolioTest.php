@@ -3,10 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
-use App\Models\Certification;
 use App\Models\Project;
 use App\Models\Skill;
-use App\Models\Testimonial;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -25,9 +23,7 @@ class PortfolioTest extends TestCase
                 ->has('skillGroups')
                 ->has('services')
                 ->has('timeline')
-                ->has('education')
-                ->has('testimonials')
-                ->has('certifications'));
+                ->has('education'));
     }
 
     public function test_unpublished_projects_are_hidden_from_the_home_page(): void
@@ -57,20 +53,6 @@ class PortfolioTest extends TestCase
 
                 return $names->contains('Full Stack') && $names->contains('Computer Networks');
             }));
-    }
-
-    public function test_only_published_testimonials_and_certifications_are_shown(): void
-    {
-        Testimonial::create(['author' => 'Visible', 'quote' => 'Loved it.', 'is_published' => true]);
-        Testimonial::create(['author' => 'Hidden', 'quote' => 'Not shown.', 'is_published' => false]);
-
-        Certification::create(['title' => 'Visible cert', 'is_published' => true]);
-        Certification::create(['title' => 'Hidden cert', 'is_published' => false]);
-
-        $this->get('/')->assertInertia(fn (Assert $page) => $page
-            ->component('Portfolio')
-            ->where('testimonials', fn ($items) => $items->pluck('author')->doesntContain('Hidden'))
-            ->where('certifications', fn ($items) => $items->pluck('title')->doesntContain('Hidden cert')));
     }
 
     public function test_skill_groups_are_mapped_with_category_metadata(): void

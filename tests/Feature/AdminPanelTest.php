@@ -25,7 +25,7 @@ class AdminPanelTest extends TestCase
     {
         $this->get('/admin')->assertRedirect('/admin/login');
         $this->get('/admin/projects')->assertRedirect('/admin/login');
-        $this->get('/admin/testimonials')->assertRedirect('/admin/login');
+        $this->get('/admin/skills')->assertRedirect('/admin/login');
     }
 
     public function test_admin_can_log_in(): void
@@ -61,38 +61,6 @@ class AdminPanelTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertDatabaseHas('projects', ['title' => 'Brand new project']);
-    }
-
-    public function test_admin_can_create_a_testimonial_and_a_certification(): void
-    {
-        $admin = $this->admin();
-
-        $this->actingAs($admin, 'admin')
-            ->post('/admin/testimonials', [
-                'author' => 'Jane Doe',
-                'role' => 'Product Manager',
-                'company' => null,
-                'quote' => 'A genuine, short piece of feedback.',
-                'sort_order' => 0,
-                'is_published' => true,
-            ])
-            ->assertRedirect(route('admin.testimonials.index'));
-
-        $this->assertDatabaseHas('testimonials', ['author' => 'Jane Doe']);
-
-        $this->actingAs($admin, 'admin')
-            ->post('/admin/certifications', [
-                'title' => 'Responsive Web Design',
-                'issuer' => 'freeCodeCamp',
-                'credential_id' => 'ABC-123',
-                'url' => null,
-                'date_earned' => '2025',
-                'sort_order' => 0,
-                'is_published' => true,
-            ])
-            ->assertRedirect(route('admin.certifications.index'));
-
-        $this->assertDatabaseHas('certifications', ['credential_id' => 'ABC-123']);
     }
 
     public function test_admin_can_delete_a_project(): void

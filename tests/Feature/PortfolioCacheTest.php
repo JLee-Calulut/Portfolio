@@ -58,15 +58,4 @@ class PortfolioCacheTest extends TestCase
                 ->flatMap(fn (array $group) => collect($group['items'])->pluck('title'))
                 ->contains('After edit')));
     }
-
-    public function test_deleting_a_testimonial_flushes_the_cache(): void
-    {
-        $this->get('/');
-        $this->assertTrue(Cache::has('portfolio.index'));
-
-        \App\Models\Testimonial::create(['author' => 'Temporary', 'quote' => 'Will be deleted.', 'is_published' => true]);
-        \App\Models\Testimonial::query()->latest('id')->first()->delete();
-
-        $this->assertFalse(Cache::has('portfolio.index'));
-    }
 }
