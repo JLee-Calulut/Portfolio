@@ -1,0 +1,313 @@
+===========================================================================
+RENDER DEPLOYMENT - STEP BY STEP
+John Lee Calulut Portfolio (Laravel 12 + Vue 3 + Inertia)
+===========================================================================
+
+This guide assumes:
+- The repo is https://github.com/JLee-Calulut/Portfolio
+- The branch is main
+- render.yaml, Dockerfile, and docker/entrypoint.sh are already in the repo
+- You have a Render account and a TiDB Cloud account
+- PHP, Composer, Node.js, and Git are installed locally
+
+WHAT YOU WILL END UP WITH
+
+    GitHub -> Render Docker web service (free plan, Singapore)
+                        |
+                        +-> TiDB Cloud Starter (MySQL, TLS)
+
+
+===========================================================================
+PRE-FLIGHT CHECK (OPTIONAL, RUN LOCALLY)
+===========================================================================
+Run these in C:\code\portfolio before pushing:
+
+    php artisan test
+    npm run build
+    composer install --no-dev --dry-run
+
+If the tests pass and the build succeeds, you are ready to deploy.
+
+
+===========================================================================
+STEP 1 - COMMIT AND PUSH THE CURRENT CHANGES
+===========================================================================
+Render builds from GitHub, not from your local folder. Any uncommitted
+change will not be deployed.
+
+Open PowerShell in C:\code\portfolio and run:
+
+    git status
+    git add -A
+    git commit -m "Prepare for Render deployment"
+    git push origin main
+
+Confirm the push succeeded:
+
+    git status
+
+You should see: Your branch is up to date with 'origin/main'.
+
+
+===========================================================================
+STEP 2 - CREATE THE MYSQL DATABASE (TiDB Cloud Starter)
+===========================================================================
+1. Go to https://tidbcloud.com and sign in.
+
+2. Create a cluster/instance:
+   - Type: Starter (formerly Serverless)
+   - Region: Singapore (or the closest to you)
+
+3. Open the SQL Editor and run:
+
+    CREATE DATABASE portfolio CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+
+4. Open Connect and copy these values:
+   - Host:     gateway01.<region>.prod.aws.tidbcloud.com
+   - Port:     4000
+   - User:     something.root
+   - Password: shown once (save it now)
+
+5. CA certificate:
+   - The repo already contains docker/tidb-ca.pem.
+   - If you downloaded a new CA file, replace docker/tidb-ca.pem with it
+     and commit/push the change.
+
+6. Firewall:
+   - A new Starter instance usually allows all public connections.
+   - If you removed that rule, add 0.0.0.0/0 under
+     Settings -> Networking -> Authorized Networks.
+   - Render free-plan outbound IPs are not fixed.
+
+
+===========================================================================
+STEP 3 - GENERATE AN APP_KEY
+===========================================================================
+Run this locally in C:\code\portfolio:
+
+    php artisan key:generate --show
+
+Copy the output. It looks like:
+
+    base64:xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx=
+
+You will paste it into Render in Step 4.
+
+
+===========================================================================
+STEP 4 - DEPLOY WITH THE RENDER BLUEPRINT
+===========================================================================
+1. Open https://dashboard.render.com
+
+2. Click New + -> Blueprint.
+
+3. Connect GitHub and choose:
+   - Repository: JLee-Calulut/Portfolio
+   - Branch: main
+
+4. Render reads render.yaml and shows the "portfolio" service.
+
+5. Fill in the variables marked sync: false:
+
+    APP_KEY          = the base64:... value from Step 3
+    APP_URL          = leave blank for now (set in Step 7)
+    DB_HOST          = TiDB host from Step 2
+    DB_DATABASE      = portfolio
+    DB_USERNAME      = TiDB user (ends in .root)
+    DB_PASSWORD      = TiDB password
+    ADMIN_EMAIL      = your admin login email (must not be blank)
+    ADMIN_PASSWORD   = a strong password (must not be blank)
+
+   Already set by render.yaml (do not change unless you know why):
+    APP_NAME, APP_ENV=production, APP_DEBUG=false, APP_LOCALE=en,
+    LOG_CHANNEL=stderr, LOG_LEVEL=warning,
+    DB_CONNECTION=mysql, DB_PORT=4000, DB_CHARSET=utf8mb4,
+    DB_COLLATION=utf8mb4_general_ci,
+    MYSQL_ATTR_SSL_CA=/var/www/html/docker/tidb-ca.pem,
+    SESSION_DRIVER=database, SESSION_LIFETIME=120,
+    SESSION_SECURE_COOKIE=true, CACHE_STORE=database,
+    QUEUE_CONNECTION=database, ADMIN_NAME, RUN_SEED=false
+
+6. Click Apply / Create.
+
+7. Wait for the first Docker build. It usually takes 5 to 10 minutes.
+   Watch the Logs tab if you are curious.
+
+
+===========================================================================
+STEP 5 - VERIFY THE FIRST DEPLOY
+===========================================================================
+After the build finishes:
+
+1. Open https://<your-service>.onrender.com
+   The portfolio should load.
+
+2. Open https://<your-service>.onrender.com/up
+   It should return HTTP 200.
+
+3. Open https://<your-service>.onrender.com/sitemap.xml
+   It should return XML.
+
+4. Open https://<your-service>.onrender.com/robots.txt
+   It should contain "Sitemap:".
+
+5. Admin login is at:
+   https://<your-service>.onrender.com/admin/login
+
+If the site returns 500:
+- Check that APP_KEY is set and starts with base64:
+- Check DB_HOST, DB_PORT, DB_USERNAME, DB_PASSWORD
+- Check the TiDB firewall / CA certificate
+- Open the Render Shell and run:
+
+    php artisan migrate:status
+
+- Check the Logs tab for the real error.
+
+
+===========================================================================
+STEP 6 - SEED THE STARTER CONTENT (ONCE)
+===========================================================================
+The database is empty until you seed it. Pick ONE method.
+
+METHOD A - Render Shell (recommended)
+1. Open the service in Render.
+2. Click Shell.
+3. Run:
+
+    php artisan db:seed --force
+
+METHOD B - RUN_SEED environment variable
+1. Environment -> add/change RUN_SEED = true.
+2. Trigger Manual Deploy.
+3. Wait for the deploy to finish.
+4. Change RUN_SEED back to false and save.
+
+IMPORTANT:
+- Do not leave RUN_SEED=true. The seeder is not fully idempotent and will
+  duplicate content on later restarts.
+- The seeder creates the admin account using ADMIN_EMAIL / ADMIN_PASSWORD.
+- If ADMIN_EMAIL or ADMIN_PASSWORD is blank, the admin account may be
+  unusable. Set both before seeding.
+
+
+===========================================================================
+STEP 7 - SET APP_URL
+===========================================================================
+1. Copy your real service URL, for example:
+
+    https://portfolio-abc1.onrender.com
+
+2. In Render: Environment -> APP_URL -> paste the URL -> Save.
+
+3. Trigger Manual Deploy (or wait for the restart).
+
+This makes canonical URLs, Open Graph URLs, sitemap URLs, and secure
+cookies use the correct domain.
+
+
+===========================================================================
+STEP 8 - CHANGE THE ADMIN PASSWORD
+===========================================================================
+1. Log in at /admin/login with ADMIN_EMAIL and ADMIN_PASSWORD.
+
+2. The admin panel does not have a password-change screen, so use the
+   Render Shell:
+
+    php artisan tinker
+
+   Then run these lines (replace the values):
+
+    $admin = App\Models\Admin::where('email', 'your@email.com')->first();
+    $admin->password = 'your-new-strong-password';
+    $admin->save();
+
+   The Admin model hashes the password automatically.
+
+3. Type exit to leave tinker.
+
+Note: the seeder uses firstOrCreate, so changing ADMIN_PASSWORD in Render
+later does NOT update an admin that already exists. Use the tinker command
+above to change it.
+
+
+===========================================================================
+STEP 9 - FINAL CHECKS
+===========================================================================
+- Homepage loads over HTTPS.
+- /up returns 200.
+- /sitemap.xml returns XML.
+- /robots.txt contains the Sitemap line.
+- /admin/login works.
+- Contact form saves a message and it appears in the admin inbox.
+- Projects, skills, services, timeline, and education render correctly.
+- No 500 errors in the Render Logs.
+
+
+===========================================================================
+TROUBLESHOOTING
+===========================================================================
+Build fails at npm ci:
+- package.json and package-lock.json are out of sync.
+- Locally run: npm install
+- Commit and push package-lock.json.
+
+Build fails at composer install:
+- composer.json and composer.lock are out of sync.
+- Locally run: composer update --with-all-dependencies
+- Commit and push composer.lock.
+
+500 after deploy:
+- APP_KEY missing or invalid.
+- DB_* values wrong.
+- TiDB firewall blocking Render.
+- CA file missing or wrong.
+- Run "php artisan migrate:status" in the Render Shell.
+- Read the Logs tab.
+
+Database errors after it worked before:
+- Free TiDB clusters have storage/request quotas.
+- Check the TiDB dashboard.
+
+Admin login fails:
+- Confirm ADMIN_EMAIL / ADMIN_PASSWORD were set before seeding.
+- If the admin row was already created with a different password, update it
+  with tinker as shown in Step 8.
+
+Site is slow on first visit:
+- Render free services sleep after about 15 minutes idle.
+- The next visit takes 30 to 60 seconds to wake up.
+
+Uploaded files disappear after a deploy:
+- Render's disk is ephemeral.
+- The database is external, so content is safe.
+- Do not store uploads on the local filesystem.
+
+
+===========================================================================
+RENDER GOTCHAS
+===========================================================================
+- Free services sleep after about 15 minutes of inactivity.
+- The filesystem is ephemeral: storage/ and logs reset on every deploy.
+- No queue worker runs. QUEUE_CONNECTION=database is harmless because the
+  contact form writes synchronously. Add a Background Worker later if you
+  start queueing mail or jobs.
+- Assets are built inside Docker on every deploy (npm run build).
+- Do not add "php artisan route:cache" to the entrypoint: routes/web.php
+  contains a closure route (/home) that cannot be cached.
+- .env is excluded from the image. All configuration must come from Render
+  environment variables.
+- Keep RUN_SEED=false after the first seed.
+- Free TiDB clusters have quotas; check the dashboard if the site suddenly
+  returns database errors.
+
+
+===========================================================================
+USEFUL LINKS
+===========================================================================
+Render dashboard:  https://dashboard.render.com
+TiDB Cloud:        https://tidbcloud.com
+Repo:              https://github.com/JLee-Calulut/Portfolio
+Blueprint docs:    https://render.com/docs/blueprint-spec
+
+End of guide.
